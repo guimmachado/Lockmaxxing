@@ -1,0 +1,96 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Lockmaxxing role-free CDK bootstrap for AWS Academy Learner Lab. Creates only the
+  asset staging bucket (plus an optional container assets repository) and the
+  bootstrap version parameter. It contains NO IAM resources, because Learner Lab
+  does not allow creating roles. Stacks must use CliCredentialsStackSynthesizer.
+
+Parameters:
+  Qualifier:
+    Type: String
+    Default: lockmaxx
+    AllowedPattern: "[A-Za-z0-9_-]{1,10}"
+    Description: Must match "@aws-cdk/core:bootstrapQualifier" in infra/cdk.json.
+  CreateContainerAssetsRepository:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: >-
+      Create the ECR repository CDK uses for Docker image assets. Not needed by
+      Lockmaxxing (the recognizer image is pushed by tools/deploy.ps1).
+
+Conditions:
+  CreateRepository: !Equals [!Ref CreateContainerAssetsRepository, "true"]
+
+Resources:
+  StagingBucket:
+    Type: AWS::S3::Bucket
+    # Empty the bucket before deleting this stack (see README "Teardown").
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !Sub "cdk-${Qualifier}-assets-${AWS::AccountId}-${AWS::Region}"
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      LifecycleConfiguration:
+        Rules:
+          - Id: AbortIncompleteUploads
+            Status: Enabled
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 1
+      Tags:
+        - Key: project
+          Value: lockmaxxing
+
+  StagingBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref StagingBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: "*"
+            Action: "s3:*"
+            Resource:
+              - !GetAtt StagingBucket.Arn
+              - !Sub "${StagingBucket.Arn}/*"
+            Condition:
+              Bool:
+                aws:SecureTransport: "false"
+
+  ContainerAssetsRepository:
+    Type: AWS::ECR::Repository
+    Condition: CreateRepository
+    Properties:
+      RepositoryName: !Sub "cdk-${Qualifier}-container-assets-${AWS::AccountId}-${AWS::Region}"
+      ImageScanningConfiguration:
+        ScanOnPush: true
+      Tags:
+        - Key: project
+          Value: lockmaxxing
+
+  CdkBootstrapVersion:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Type: String
+      Name: !Sub "/cdk-bootstrap/${Qualifier}/version"
+      # Same version number as the official CDK bootstrap template this mirrors.
+      Value: "32"
+
+Outputs:
+  BucketName:
+    Value: !Ref StagingBucket
+  BootstrapVersion:
+    Value: !GetAtt CdkBootstrapVersion.Value

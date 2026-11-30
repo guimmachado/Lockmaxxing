@@ -1,0 +1,8 @@
+-r requirements.txt
+-r webapi/requirements.txt
+pytest==9.1.1
+boto3==1.43.109
+# bridge/gateway + firmware simulator
+paho-mqtt==2.1.0
+# simulated AWS for the cluster and web API tests
+moto[dynamodb,s3,sqs]==5.2.5

@@ -1,0 +1,5 @@
+# Private keys and certs — NEVER commit these.
+certs/
+*.key
+*.crt
+*.srl

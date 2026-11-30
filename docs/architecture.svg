@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#232F3E"/>
+    </marker>
+    <marker id="arrP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8C4FFF"/>
+    </marker>
+    <style>
+      .h { font-size: 16px; font-weight: 700; fill: #16191F; }
+      .t { font-size: 13px; fill: #333; }
+      .s { font-size: 12px; fill: #555; }
+      .lbl { font-size: 12.5px; fill: #16191F; font-weight: 600; paint-order: stroke; stroke: #FFFFFF; stroke-width: 5px; stroke-linejoin: round; }
+      .lblp { font-size: 12.5px; fill: #6B2FD6; font-weight: 600; paint-order: stroke; stroke: #FFFFFF; stroke-width: 5px; stroke-linejoin: round; }
+      .halo { paint-order: stroke; stroke: #FFFFFF; stroke-width: 5px; stroke-linejoin: round; }
+      .line { stroke: #232F3E; stroke-width: 2; fill: none; }
+      .linep { stroke: #8C4FFF; stroke-width: 2; fill: none; }
+      .num { font-size: 13px; font-weight: 700; fill: #fff; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="900" fill="#FFFFFF"/>
+
+  <!-- Title -->
+  <text x="40" y="52" font-size="30" font-weight="700" fill="#16191F">Lockmaxxing — system architecture</text>
+  <text x="40" y="80" font-size="16" fill="#555">Hand-sign smart lock: ESP32 camera at the door, distributed recognition on AWS, web app for users</text>
+
+  <!-- AWS boundary -->
+  <rect x="388" y="105" width="1182" height="765" rx="16" fill="#FAFBFC" stroke="#232F3E" stroke-width="1.5" stroke-dasharray="8 6"/>
+  <text x="405" y="133" font-size="15" font-weight="700" fill="#232F3E">AWS cloud · us-east-1 (Learner Lab)</text>
+
+  <!-- Lock device -->
+  <rect x="30" y="200" width="220" height="215" rx="12" fill="#F2F3F3" stroke="#232F3E" stroke-width="2"/>
+  <text x="48" y="230" class="h">Lock device</text>
+  <text x="48" y="256" class="t">ESP32-S3 CAM + OV5640</text>
+  <text x="48" y="278" class="t">3-photo burst, 3 s apart</text>
+  <text x="48" y="300" class="t">grayscale VGA JPEG</text>
+  <text x="48" y="322" class="t">(15–30 KB each)</text>
+  <text x="48" y="344" class="t">on-device quality filter</text>
+  <text x="48" y="366" class="t">SG90 servo · buzzer · LED</text>
+  <text x="48" y="398" class="s">FreeRTOS state machine</text>
+
+  <!-- Browser -->
+  <rect x="30" y="660" width="220" height="140" rx="12" fill="#F2F3F3" stroke="#232F3E" stroke-width="2"/>
+  <text x="48" y="690" class="h">User's browser</text>
+  <text x="48" y="716" class="t">register 3 signs</text>
+  <text x="48" y="738" class="t">(file or camera)</text>
+  <text x="48" y="760" class="t">access logs · status bar</text>
+  <text x="48" y="782" class="t">admin: manage users</text>
+
+  <!-- Broker node -->
+  <rect x="400" y="185" width="290" height="240" rx="12" fill="#FDF1E7" stroke="#ED7100" stroke-width="2"/>
+  <text x="415" y="212" class="h">Broker node · EC2 t3.small</text>
+  <rect x="415" y="225" width="260" height="68" rx="8" fill="#FFFFFF" stroke="#ED7100" stroke-width="1.5"/>
+  <text x="430" y="252" class="t" font-weight="700">Mosquitto 2.0 (Docker)</text>
+  <text x="430" y="274" class="t">MQTT over mutual TLS :8883</text>
+  <line x1="545" y1="293" x2="545" y2="308" class="line" marker-end="url(#arr)"/>
+  <rect x="415" y="310" width="260" height="102" rx="8" fill="#FFFFFF" stroke="#ED7100" stroke-width="1.5"/>
+  <text x="430" y="335" class="t" font-weight="700">Gateway (only stateful node)</text>
+  <text x="430" y="356" class="t">reassembles 2 KB chunks</text>
+  <text x="430" y="377" class="t">groups 3 photos → 1 job</text>
+  <text x="430" y="398" class="t">reports device presence</text>
+
+  <!-- Queues -->
+  <rect x="760" y="138" width="190" height="46" rx="8" fill="#FFFFFF" stroke="#E7157B" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="775" y="157" class="t" font-weight="700">Dead-letter queue</text>
+  <text x="775" y="175" class="s">after 3 failed deliveries</text>
+  <line x1="855" y1="205" x2="855" y2="186" class="line" marker-end="url(#arr)"/>
+
+  <rect x="760" y="205" width="190" height="80" rx="8" fill="#FDEAF3" stroke="#E7157B" stroke-width="2"/>
+  <text x="775" y="232" class="h">SQS jobs queue</text>
+  <text x="775" y="254" class="t">burst + enroll jobs</text>
+  <text x="775" y="274" class="s">visibility timeout 15 s</text>
+
+  <rect x="760" y="320" width="190" height="70" rx="8" fill="#FDEAF3" stroke="#E7157B" stroke-width="2"/>
+  <text x="775" y="347" class="h">SQS results queue</text>
+  <text x="775" y="370" class="t">decisions for the device</text>
+
+  <!-- Worker pool -->
+  <rect x="1020" y="150" width="280" height="332" rx="12" fill="#FFF8F2" stroke="#ED7100" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="1035" y="176" class="h">Worker pool · EC2 t3.small × N</text>
+  <text x="1035" y="196" class="s">stateless · competing consumers</text>
+  <rect x="1040" y="210" width="240" height="70" rx="8" fill="#FFFFFF" stroke="#ED7100" stroke-width="1.5"/>
+  <text x="1055" y="237" class="t" font-weight="700">Worker #1</text>
+  <text x="1055" y="259" class="t">MediaPipe + sign matching</text>
+  <rect x="1040" y="292" width="240" height="70" rx="8" fill="#FFFFFF" stroke="#ED7100" stroke-width="1.5"/>
+  <text x="1055" y="319" class="t" font-weight="700">Worker #2</text>
+  <text x="1055" y="341" class="t">MediaPipe + sign matching</text>
+  <rect x="1040" y="374" width="240" height="70" rx="8" fill="#FFFFFF" stroke="#ED7100" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="1055" y="401" class="t" font-weight="700">Worker #N</text>
+  <text x="1055" y="423" class="t">add more: clusterctl scale N</text>
+  <text x="1035" y="470" class="s">0.2–0.3 s per burst decision</text>
+  <text x="1075" y="508" class="s">worker dies → its job reappears after 15 s → another worker finishes it</text>
+
+  <!-- DynamoDB -->
+  <rect x="1350" y="185" width="200" height="160" rx="12" fill="#EEF0FC" stroke="#4053D6" stroke-width="2"/>
+  <text x="1365" y="213" class="h">DynamoDB</text>
+  <text x="1365" y="238" class="t">accounts · 3 signs each</text>
+  <text x="1365" y="260" class="t">attempt log</text>
+  <text x="1365" y="282" class="t">worker heartbeats</text>
+  <text x="1365" y="304" class="t">device status</text>
+  <text x="1365" y="330" class="s">single table, on-demand</text>
+
+  <!-- S3 -->
+  <rect x="430" y="520" width="230" height="92" rx="12" fill="#EEF6EA" stroke="#3F8624" stroke-width="2"/>
+  <text x="445" y="548" class="h">S3 (private)</text>
+  <text x="445" y="572" class="t">captured + gesture photos</text>
+  <text x="445" y="594" class="s">signed URLs · 14-day expiry</text>
+
+  <!-- API Gateway + Lambda -->
+  <rect x="760" y="660" width="330" height="120" rx="12" fill="#F3EDFF" stroke="#8C4FFF" stroke-width="2"/>
+  <text x="775" y="690" class="h">API Gateway + Lambda</text>
+  <text x="775" y="715" class="t">Flask web API + web page (HTTPS)</text>
+  <text x="775" y="737" class="t">accounts · uploads · logs · status</text>
+  <text x="775" y="759" class="s">Python 3.12 · serverless</text>
+
+  <!-- ===== Device path (numbered) ===== -->
+  <!-- 1: device -> Mosquitto -->
+  <line x1="250" y1="262" x2="413" y2="262" class="line" marker-end="url(#arr)"/>
+  <circle cx="272" cy="241" r="11" fill="#232F3E"/><text x="268" y="246" class="num">1</text>
+  <text x="290" y="246" class="lbl">3 photos</text>
+  <text x="262" y="285" class="s halo">MQTT/mTLS, QoS 1</text>
+
+  <!-- 6: gateway -> device -->
+  <line x1="415" y1="372" x2="252" y2="372" class="line" marker-end="url(#arr)"/>
+  <circle cx="272" cy="393" r="11" fill="#232F3E"/><text x="268" y="398" class="num">6</text>
+  <text x="290" y="398" class="lbl">aprovado /</text>
+  <text x="290" y="414" class="lbl">reprovado</text>
+
+  <!-- 2: gateway -> S3 -->
+  <line x1="545" y1="412" x2="545" y2="518" class="line" marker-end="url(#arr)"/>
+  <circle cx="568" cy="455" r="11" fill="#232F3E"/><text x="564" y="460" class="num">2</text>
+  <text x="586" y="460" class="lbl">store photos</text>
+
+  <!-- 3: gateway -> jobs -->
+  <line x1="675" y1="245" x2="758" y2="245" class="line" marker-end="url(#arr)"/>
+  <circle cx="717" cy="225" r="11" fill="#232F3E"/><text x="713" y="230" class="num">3</text>
+
+  <!-- 4: jobs -> workers (pull) -->
+  <line x1="950" y1="245" x2="1038" y2="245" class="line" marker-end="url(#arr)"/>
+  <circle cx="985" cy="225" r="11" fill="#232F3E"/><text x="981" y="230" class="num">4</text>
+
+  <!-- 5: workers -> results -> gateway -->
+  <line x1="1038" y1="355" x2="952" y2="355" class="line" marker-end="url(#arr)"/>
+  <circle cx="985" cy="336" r="11" fill="#232F3E"/><text x="981" y="341" class="num">5</text>
+  <line x1="760" y1="355" x2="677" y2="355" class="line" marker-end="url(#arr)"/>
+
+  <!-- workers <-> DynamoDB -->
+  <line x1="1282" y1="265" x2="1348" y2="265" class="line" marker-start="url(#arr)" marker-end="url(#arr)"/>
+
+  <!-- workers read photos from S3 -->
+  <path d="M1060,482 L1060,540 L662,540" class="line" marker-end="url(#arr)"/>
+  <text x="700" y="532" class="s">workers read the photos</text>
+
+  <!-- ===== Web path (purple) ===== -->
+  <line x1="250" y1="740" x2="758" y2="740" class="linep" marker-end="url(#arrP)"/>
+  <text x="430" y="730" class="lblp">HTTPS · JSON API · session cookie</text>
+  <!-- Lambda -> S3 (gesture photos) -->
+  <path d="M790,660 L790,640 L600,640 L600,614" class="linep" marker-end="url(#arrP)"/>
+  <text x="610" y="632" class="lblp">gesture photos</text>
+  <!-- Lambda -> jobs (enroll) -->
+  <path d="M1008,660 L1008,270 L952,270" class="linep" marker-end="url(#arrP)"/>
+  <text x="1016" y="600" class="lblp">enroll</text>
+  <text x="1016" y="616" class="lblp">jobs</text>
+  <!-- Lambda <-> DynamoDB -->
+  <path d="M1090,720 L1450,720 L1450,347" class="linep" marker-start="url(#arrP)" marker-end="url(#arrP)"/>
+  <text x="1180" y="710" class="lblp">accounts · signs · logs · status</text>
+
+  <!-- Legend -->
+  <rect x="1110" y="770" width="445" height="88" rx="10" fill="#FFFFFF" stroke="#D5DBDB"/>
+  <text x="1125" y="795" font-size="13" font-weight="700" fill="#16191F">Legend</text>
+  <circle cx="1132" cy="815" r="9" fill="#232F3E"/><text x="1129" y="819" font-size="11" font-weight="700" fill="#fff">1</text>
+  <text x="1148" y="819" class="s">path of one unlock attempt (answer ≈ 1 s after sending)</text>
+  <line x1="1124" y1="840" x2="1150" y2="840" class="linep" marker-end="url(#arrP)"/>
+  <text x="1158" y="844" class="s">web app traffic</text>
+  <rect x="1280" y="832" width="14" height="14" rx="3" fill="#FDF1E7" stroke="#ED7100"/><text x="1300" y="844" class="s">EC2</text>
+  <rect x="1335" y="832" width="14" height="14" rx="3" fill="#FDEAF3" stroke="#E7157B"/><text x="1355" y="844" class="s">SQS</text>
+  <rect x="1390" y="832" width="14" height="14" rx="3" fill="#EEF0FC" stroke="#4053D6"/><text x="1410" y="844" class="s">data</text>
+  <rect x="1450" y="832" width="14" height="14" rx="3" fill="#F3EDFF" stroke="#8C4FFF"/><text x="1470" y="844" class="s">serverless</text>
+</svg>

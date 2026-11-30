@@ -1,0 +1,11 @@
+{
+  "name": "lockmaxxing-infra",
+  "private": true,
+  "description": "Pins the AWS CDK CLI used to deploy the Lockmaxxing stacks (run with: npx cdk ...)",
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "aws-cdk": "2.1144.0"
+  }
+}

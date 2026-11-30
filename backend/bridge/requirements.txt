@@ -1,0 +1,4 @@
+# Analysis bridge runtime. Reuses the recognizer runtime (mediapipe etc.).
+-r ../requirements.txt
+# MQTT client for the broker-facing service and the firmware simulator.
+paho-mqtt==2.1.0

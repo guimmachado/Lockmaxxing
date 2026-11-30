@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lockmaxxing</title>
+    <link rel="icon" href="data:,">
+    <!-- Bootstrap 5.3.0, the version the frontend uses, served from this API (no CDN) -->
+    <link href="/static/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM">
+    <link href="/static/styles.css" rel="stylesheet">
+</head>
+<body class="login-body">
+
+<!-- ============================== Login / Register ============================== -->
+<div id="loginView" class="card shadow p-4 login-card hidden">
+    <h3 class="text-center mb-4">System Access</h3>
+    <form id="loginForm">
+        <div class="mb-3">
+            <label for="username" class="form-label">Username</label>
+            <input type="text" class="form-control" id="username" placeholder="Enter your username"
+                   autocomplete="username" required>
+        </div>
+        <div class="mb-3">
+            <label for="password" class="form-label">Password</label>
+            <input type="password" class="form-control" id="password" placeholder="Enter your password"
+                   autocomplete="current-password" required>
+        </div>
+        <div class="d-grid gap-2">
+            <button type="submit" id="loginBtn" class="btn btn-primary">Login</button>
+            <button type="button" id="registerBtn" class="btn btn-outline-secondary">Register</button>
+        </div>
+        <div id="loginMsg" class="alert alert-danger mt-3 mb-0 py-2 small hidden"></div>
+    </form>
+</div>
+
+<!-- ============================== Logged-in layout ============================== -->
+<div id="appView" class="page-wrapper hidden">
+    <div class="d-flex flex-column flex-shrink-0 p-3 bg-dark text-white sidebar-container">
+        <a href="#/logs" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto text-white text-decoration-none">
+            <span class="fs-4">Lockmaxxing</span>
+        </a>
+        <hr>
+        <ul class="nav nav-pills flex-column mb-auto">
+            <li class="nav-item"><a href="#/logs" data-page="logs" class="nav-link text-white">Logs</a></li>
+            <li><a href="#/profile" data-page="profile" class="nav-link text-white">Profile</a></li>
+            <li><a href="#/settings" data-page="settings" class="nav-link text-white">Settings</a></li>
+            <li id="usersNav" class="hidden"><a href="#/users" data-page="users" class="nav-link text-white">Users</a></li>
+        </ul>
+        <hr>
+        <div class="d-flex align-items-center justify-content-between">
+            <span id="sidebarUser" class="small text-white-50"></span>
+            <button id="logoutBtn" class="btn btn-outline-light btn-sm">Log out</button>
+        </div>
+    </div>
+
+    <div class="main-content">
+
+        <!-- Status bar: each part of the system, refreshed every 5 s -->
+        <div id="statusBar" class="card shadow-sm mb-4">
+            <div class="card-body py-2 d-flex flex-wrap align-items-center gap-3 small">
+                <span class="fw-bold text-secondary">System</span>
+                <span id="st-server" class="status-item"><span class="dot"></span><span class="label">Server</span></span>
+                <span id="st-workers" class="status-item"><span class="dot"></span><span class="label">Workers</span></span>
+                <span id="st-broker" class="status-item"><span class="dot"></span><span class="label">Broker</span></span>
+                <span id="st-device" class="status-item"><span class="dot"></span><span class="label">Lock device</span></span>
+                <span id="st-updated" class="ms-auto text-muted"></span>
+            </div>
+        </div>
+
+        <!-- ---------------------------- Profile ---------------------------- -->
+        <section id="page-profile" class="hidden">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h3 mb-0">User Profile Dashboard</h1>
+                    <p class="text-muted">Manage your registered access hand signs and credentials.</p>
+                </div>
+                <div>
+                    <span id="systemStatusBadge" class="badge bg-secondary p-2">System Status: Checking...</span>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="card-title text-secondary mb-3">Account Overview</h5>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <p class="mb-1 text-muted">Logged-in User:</p>
+                            <h6 id="profileUsername" class="fw-bold">-</h6>
+                        </div>
+                        <div class="col-md-4">
+                            <p class="mb-1 text-muted">Configured Hand Gestures:</p>
+                            <h6 id="activeSlotsCount" class="fw-bold">0 / 3 Slots Active</h6>
+                        </div>
+                        <div class="col-md-4">
+                            <p class="mb-1 text-muted">Security Level:</p>
+                            <h6 id="securityLevelText" class="fw-bold text-primary">Standard</h6>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h4 class="mb-1">Registered Gesture Passwords</h4>
+            <p class="text-muted small mb-0">Your password is your 3 signs in order. At the lock, show sign 1, then 2,
+                then 3 (one per photo, about 3 s apart). The same sign may be used more than once.</p>
+            <div id="handPictures"></div>
+        </section>
+
+        <!-- ---------------------------- Logs ---------------------------- -->
+        <section id="page-logs" class="hidden">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>Access Logs</h1>
+                <button id="refreshLogsBtn" class="btn btn-outline-primary btn-sm">Refresh Logs</button>
+            </div>
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-dark">
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Attempt Status</th>
+                                <th>Gesture Used</th>
+                                <th>Details</th>
+                            </tr>
+                            </thead>
+                            <tbody id="logsTableBody"></tbody>
+                        </table>
+                    </div>
+                    <div id="logsMessage" class="text-center text-muted py-3">Loading logs...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ---------------------------- Settings ---------------------------- -->
+        <section id="page-settings" class="hidden">
+            <h1 class="mb-4">Account Settings</h1>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <h4 class="card-title mb-3">Change Password</h4>
+                            <form id="passwordForm">
+                                <div class="mb-3">
+                                    <label for="currentPassword" class="form-label">Current Password</label>
+                                    <input type="password" class="form-control" id="currentPassword"
+                                           autocomplete="current-password" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="newPassword" class="form-label">New Password</label>
+                                    <input type="password" class="form-control" id="newPassword"
+                                           autocomplete="new-password" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="confirmPassword" class="form-label">Confirm New Password</label>
+                                    <input type="password" class="form-control" id="confirmPassword"
+                                           autocomplete="new-password" required>
+                                </div>
+                                <button type="submit" id="passwordBtn" class="btn btn-primary">Update Password</button>
+                                <div id="passwordMsg" class="alert mt-3 mb-0 py-2 small hidden"></div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ---------------------------- Users (admin) ---------------------------- -->
+        <section id="page-users" class="hidden">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>Users</h1>
+                <button id="refreshUsersBtn" class="btn btn-outline-primary btn-sm">Refresh</button>
+            </div>
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-dark">
+                            <tr><th>Username</th><th>Created</th><th>Signs</th><th></th></tr>
+                            </thead>
+                            <tbody id="usersTableBody"></tbody>
+                        </table>
+                    </div>
+                    <div id="usersMessage" class="text-center text-muted py-3"></div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<!-- ============================== Upload modal ============================== -->
+<div id="uploadModal" class="lm-modal">
+    <div class="lm-modal-content">
+        <button type="button" id="closeModalBtn" class="close-btn" aria-label="Close">&times;</button>
+        <h2 id="modalTitle" class="h4">Upload Gesture Password</h2>
+        <p class="text-muted small">Select an image file containing your hand sign, or take a photo.</p>
+
+        <div id="fileStep">
+            <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp">
+            <button type="button" id="backendSubmitBtn" class="btn btn-success w-100 mt-2">Update</button>
+            <button type="button" id="openCameraBtn" class="btn btn-outline-secondary w-100 mt-2">Take photo with camera</button>
+        </div>
+
+        <div id="cameraStep" class="hidden">
+            <p class="text-muted small mb-2">Whole hand in view, filling a good part of the frame, in good light.</p>
+            <div class="camera-box">
+                <video id="cameraVideo" autoplay playsinline muted></video>
+                <canvas id="cameraShot" class="hidden"></canvas>
+            </div>
+            <div class="d-grid gap-2 mt-2">
+                <button type="button" id="snapBtn" class="btn btn-primary">Capture</button>
+                <button type="button" id="useBtn" class="btn btn-success hidden">Use this photo</button>
+                <button type="button" id="retakeBtn" class="btn btn-outline-secondary hidden">Retake</button>
+                <button type="button" id="backToFileBtn" class="btn btn-link btn-sm">Choose a file instead</button>
+            </div>
+        </div>
+
+        <div id="modalMsg" class="small mt-3"></div>
+    </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

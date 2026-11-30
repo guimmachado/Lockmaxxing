@@ -1,0 +1,17 @@
+<div class="d-flex flex-column flex-shrink-0 p-3 bg-dark text-white sidebar-container">
+    <a href="/logs" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto text-white text-decoration-none">
+        <span class="fs-4">Lockmaxxing</span>
+    </a>
+    <hr>
+    <ul class="nav nav-pills flex-column mb-auto">
+        <li class="nav-item">
+            <a href="/logs" class="nav-link text-white {% if active_page == 'logs' %}active{% endif %}">Logs</a>
+        </li>
+        <li>
+            <a href="/profile" class="nav-link text-white {% if active_page == 'profile' %}active{% endif %}">Profile</a>
+        </li>
+        <li>
+            <a href="/settings" class="nav-link text-white {% if active_page == 'settings' %}active{% endif %}">Settings</a>
+        </li>
+    </ul>
+</div>

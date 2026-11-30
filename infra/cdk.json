@@ -1,0 +1,8 @@
+{
+  "app": "python app.py",
+  "context": {
+    "@aws-cdk/core:bootstrapQualifier": "lockmaxx",
+    "lab:roleName": "LabRole",
+    "iot:endpoint": "a3u8d956ukl9m4-ats.iot.us-east-1.amazonaws.com"
+  }
+}

@@ -1,0 +1,7 @@
+boto3==1.43.109
+# fetch_fixtures.py: resize public sample images to ESP32-like VGA JPEGs.
+pillow==12.3.0
+# capture_samples.py: webcam preview window. GUI OpenCV is for the laptop only,
+# never for the Lambda image. Same distribution mediapipe already installs;
+# don't add opencv-python too (two packages would fight over the cv2 module).
+opencv-contrib-python==5.0.0.93

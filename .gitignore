@@ -1,0 +1,92 @@
+# =============================================================================
+# SECRETS - never commit
+# =============================================================================
+
+# Device / broker certificates and private keys (mTLS CA, server, client)
+certs/
+secrets.h
+*.pem
+*.key
+*.crt
+*.csr
+*.srl
+*.p12
+*.pfx
+*.der
+*.jks
+
+# AWS credentials and config used by tools/lab_env.ps1 (Learner Lab keys)
+.aws/
+
+# Local cluster state: session-cookie signing key, stack outputs, deploy logs,
+# backups (written by tools/clusterctl.py)
+.cluster/
+
+# Environment files (cluster.env holds queue URLs / table names; .env may hold keys)
+.env
+.env.*
+*.env
+
+# The firmware repositories belong to the hardware teammate and are published
+# separately (github.com/CaioRC39/LockMaxxing). Their working copies here also
+# hold the project CA private key and client keys (ca.key, client.key, certs/).
+hardwareFirmware/
+LockMaxxing/
+
+# Local AI-assistant settings
+.claude/
+.agents/
+
+# =============================================================================
+# LARGE / GENERATED / PERSONAL - cannot or should not go to git
+# =============================================================================
+
+# MediaPipe model (8.4 MB): reproducible with `python tools/download_model.py`
+*.task
+backend/recognizer/models/*
+
+# Personal photos of your own hand used by tests/test_user_samples.py
+backend/tests/fixtures/user/*
+!backend/tests/fixtures/user/README.md
+
+# CDK synth output: the synthesized templates contain the Lambda environment,
+# including the session-cookie secret
+cdk.out/
+cdk.context.json
+cdk-outputs.json
+
+# Lambda bundle built by clusterctl.py deploy-web (vendored wheels)
+infra/build/
+
+# Logs and archives
+*.log
+*.zip
+
+# =============================================================================
+# Tooling
+# =============================================================================
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Node (CDK CLI)
+node_modules/
+
+# PlatformIO / ESP-IDF builds
+.pio/
+build/
+sdkconfig.old
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+desktop.ini

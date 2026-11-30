@@ -1,0 +1,8 @@
+# Recognizer runtime (also installed into the Lambda image in Task 4).
+# MediaPipe Tasks Gesture Recognizer; pulls in GUI opencv-contrib-python + matplotlib
+# (Task 4 swaps the GUI cv2 for opencv-contrib-python-headless).
+mediapipe==1.1.1
+# Image arrays passed to mp.Image.
+numpy==2.5.4
+# JPEG decoding + EXIF orientation (headless, no libGL).
+pillow==12.3.0

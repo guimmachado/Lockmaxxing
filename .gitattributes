@@ -1,0 +1,16 @@
+# Store text files with LF in the repository; check out with the platform's default.
+* text=auto
+
+# Scripts that run on Linux (EC2 user-data, cert generation) must keep LF everywhere.
+*.sh text eol=lf
+Dockerfile text eol=lf
+
+# PowerShell scripts are run on Windows.
+*.ps1 text eol=crlf
+
+# Binary files: never touch line endings or diff them as text.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.task binary
+*.zip binary
