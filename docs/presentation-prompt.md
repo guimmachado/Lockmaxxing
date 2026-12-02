@@ -13,23 +13,23 @@ You are creating a slide deck for a university engineering presentation. Build t
 - **Length:** 15–18 slides, about 15–20 minutes. Put details in speaker notes rather than on the slides.
 - **Language:** English. *(Change to Portuguese if the class requires it.)*
 - **Style:** clean, technical, dark-on-light. One idea per slide. Diagrams over bullet walls; at most ~5 short bullets per slide. Use tables for metrics. Speaker notes on every slide (2–5 sentences) with the explanation and the numbers.
-- **Team slide:** use placeholders: [Name] backend & cloud, [Name] firmware & hardware, [Name] frontend.
+- **Team slide:** Guilherme: backend & cloud; Caio and Gabriel: hardware & firmware; Maxim: frontend.
 
 ## 1. The project in one paragraph
 
-Lockmaxxing is a smart door lock that opens with a **hand-sign password**. An ESP32-S3 camera board takes a burst of 3 photos, 3 s apart, and sends them to AWS. There, a pool of worker machines recognizes the hand in each photo with MediaPipe and checks whether the 3 photos show the user's 3 registered signs in the right order. The answer goes back to the board in about 1 s: the servo opens the lock, or the buzzer and a red LED signal a refusal. Users register their own custom signs (any hand shape, no training needed) on a web page and see every access attempt in a log. All evaluation runs in the cloud; the board only captures, sends and acts.
+Lockmaxxing is a smart door lock that opens with a **hand-sign password**. An ESP32-S3 camera board takes a burst of 3 photos, 3 s apart, and sends them to AWS. There, a pool of worker machines recognizes the hand in each photo with MediaPipe and checks whether the 3 photos show the user's 3 registered signs in the right order. The answer goes back to the board in about 1 s: a green LED signals access granted, while a red LED and the buzzer signal a refusal. Users register their own custom signs (any hand shape, no training needed) on a web page and see every access attempt in a log. All evaluation runs in the cloud; the board only captures, sends and acts.
 
 ## 2. Hardware and firmware (device side)
 
 - **Board:** ESP32-S3 CAM N16R8 (16 MB flash, 8 MB PSRAM) with an **OV5640** camera.
-- **Actuators:** SG90 servo on GPIO 21 (LEDC PWM, 50 Hz, 13-bit; 0° = 0.5 ms pulse, 180° = 2.4 ms). Active buzzer on GPIO 3. WS2812 RGB status LED on GPIO 48 (RMT).
+- **Feedback hardware:** an active buzzer on GPIO 3 and a WS2812 RGB status LED on GPIO 48 (driven by RMT).
 - **Images:** VGA 640×480, grayscale on the sensor, JPEG quality 12, typically **15–30 KB** per photo.
 - **On-device quality filter:** brightness and sharpness (variance of the Laplacian) are checked before sending. A rejected photo is retaken, up to 5 attempts per photo.
 - **Firmware structure:** ESP-IDF on FreeRTOS, with separate tasks for communication, camera, actuators and MQTT, coordinated by queues. An explicit state machine:
   `IDLE → BURST_CAPTURING ⇄ BURST_INTERVAL → SENDING → WAITING → APPLYING → IDLE` (plus `BURST_FAILED` and `ERROR`).
 - **Cycle:** a burst starts every 30 s (`CAPTURE_INTERVAL`). The device then waits up to **10 s** for the answer.
-- **Feedback:** each photo gives a short beep plus 2 orange LED flashes. Approved: green LED and the servo turns to 180° for ~2.3 s, then back. Refused: red LED and a 3 s buzzer.
-- **Other features:** OTA firmware updates, a Wi-Fi provisioning portal, a local HTTPS `/status` endpoint, remote config via `/admin/config` (token-protected), a factory reset button, boot self-tests (LED, buzzer, servo sweep, test photo) and firmware rollback.
+- **Feedback:** each photo gives a short beep plus 2 orange LED flashes. Approved: green LED. Refused: red LED and a 3 s buzzer.
+- **Other features:** OTA firmware updates, a Wi-Fi provisioning portal, a local HTTPS `/status` endpoint, remote config via `/admin/config` (token-protected), a factory reset button, boot self-tests (LED, buzzer, test photo) and firmware rollback.
 
 ## 3. Architecture (cloud side)
 
@@ -143,7 +143,7 @@ Takeaways: throughput scales almost linearly (×1.93 with 2 workers, ×2.97 with
 | Registering a sign on the web page (upload → worker enrolls → photo shown) | 1.1–1.7 s |
 | Device answer timeout (firmware) | 10 s |
 
-**Time to unlock (estimate from the timings):** the 3 photos take ~6–9 s (3 s between photos, plus quality-filter retries), the answer ~1 s, the servo ~0.8 s to open. So **~8–11 s from the first photo to an open lock**. Because a burst starts every 30 s, a person may wait up to ~30 s for the next burst to begin. **[TO MEASURE: time to unlock with a stopwatch on the real device]**
+**Time to unlock (estimate from the timings):** the 3 photos take ~6–9 s (3 s between photos, plus quality-filter retries), and the answer ~1 s. So **~7–10 s from the first photo to the green "access granted" light**. Because a burst starts every 30 s, a person may wait up to ~30 s for the next burst to begin. **[TO MEASURE: time to unlock with a stopwatch on the real device]**
 
 ### 7.4 Recognition accuracy
 

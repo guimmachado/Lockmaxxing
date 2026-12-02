@@ -2,8 +2,8 @@
 
 An ESP32-CAM lock that opens when you show the right **sequence of hand gestures**.
 Each button press captures a photo, sends it over MQTT to AWS IoT Core, and a
-Lambda recognizes the gesture with MediaPipe. A correct sequence unlocks the
-servo; every attempt is logged in DynamoDB and shown on a web dashboard.
+Lambda recognizes the gesture with MediaPipe. A correct sequence grants access
+(green LED; a refusal sounds the buzzer); every attempt is logged in DynamoDB and shown on a web dashboard.
 Everything is designed to deploy inside **AWS Academy Learner Lab**.
 
 ```mermaid
