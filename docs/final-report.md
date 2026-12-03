@@ -3,7 +3,7 @@
 **A hand-sign smart lock with a distributed recognition backend on AWS**
 
 Team: Guilherme (backend and cloud) · Caio and Gabriel (hardware and firmware) · Maxim (frontend)
-Course: [Distributed Computing course name] · Date: December 2026
+Date: December 2026
 
 ---
 
